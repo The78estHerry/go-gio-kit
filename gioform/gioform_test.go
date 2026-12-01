@@ -150,6 +150,30 @@ func TestConfirmState(t *testing.T) {
 	}
 }
 
+func TestCheck(t *testing.T) {
+	f := New(NewTheme(false), []Field{
+		{Key: "git", Label: "Let git use it", Type: Check, Default: CheckOn},
+		{Key: "agree", Label: "I agree", Type: Check, Required: true},
+	})
+	if !f.Checked("git") || f.Checked("agree") || f.Checked("missing") {
+		t.Fatalf("defaults: git %v agree %v", f.Checked("git"), f.Checked("agree"))
+	}
+	if f.validate() {
+		t.Fatal("a required check box that is off was accepted")
+	}
+	f.SetText("agree", CheckOn)
+	f.SetText("git", CheckOff)
+	f.trySubmit()
+	v, ok := f.Submitted()
+	if !ok || v.Checked("git") || !v.Checked("agree") || v.Text("agree") != CheckOn {
+		t.Fatalf("submitted %v git %v agree %v", ok, v.Checked("git"), v.Checked("agree"))
+	}
+	f.Reset()
+	if !f.Checked("git") || f.Checked("agree") {
+		t.Error("Reset did not restore defaults")
+	}
+}
+
 func TestChoice(t *testing.T) {
 	f := New(NewTheme(false), []Field{
 		{Key: "plugin", Label: "Service", Type: Choice, Required: true, Default: "github",

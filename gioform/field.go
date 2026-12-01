@@ -32,6 +32,16 @@ const (
 	// Field.Min and Field.Max, and a click on the value lets the user type
 	// one (see ParseDuration). Field.Default is read with ParseDuration.
 	Duration
+	// Check is a check box with Field.Label beside it. Its value is
+	// CheckOn or CheckOff; Field.Default CheckOn starts it checked.
+	// Required means it must be checked, as for "I agree".
+	Check
+)
+
+// Values of a Check field.
+const (
+	CheckOn  = "true"
+	CheckOff = "false"
 )
 
 // Option is one option of a Choice, Select or Combo field.
@@ -158,6 +168,9 @@ type Values struct {
 // Text returns a text field's value, the chosen value of a Choice or
 // Select, or a Duration in Go's form ("1m30s").
 func (v Values) Text(key string) string { return v.text[key] }
+
+// Checked reports whether a Check field was checked.
+func (v Values) Checked(key string) bool { return v.text[key] == CheckOn }
 
 // Duration returns a Duration field's value.
 func (v Values) Duration(key string) time.Duration { return v.dur[key] }

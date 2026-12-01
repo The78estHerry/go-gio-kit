@@ -24,6 +24,7 @@ type fieldState struct {
 	confirm widget.Editor // NewSecret only
 	reveal  widget.Clickable
 	choice  widget.Enum // Choice and Select: the chosen value
+	check   widget.Bool // Check
 	err     string
 
 	disabled string // why the field is disabled (disabled.go), "" when enabled
@@ -65,6 +66,11 @@ func (fs *fieldState) value() string {
 		return fs.choice.Value
 	case Duration:
 		return fs.dur.String()
+	case Check:
+		if fs.check.Value {
+			return CheckOn
+		}
+		return CheckOff
 	}
 	return fs.ed.Text()
 }
@@ -77,6 +83,7 @@ func (fs *fieldState) initial() {
 	fs.ed.SetText("")
 	fs.confirm.SetText("")
 	fs.choice.Value = fs.Default
+	fs.check.Value = fs.Default == CheckOn
 	fs.err, fs.open, fs.editing, fs.picked = "", false, false, ""
 	fs.confirming, fs.removed, fs.adding = "", nil, false
 	switch fs.Type {
@@ -176,6 +183,8 @@ func (f *Form) SetText(key, value string) {
 		if d, err := ParseDuration(value); err == nil {
 			fs.dur = clampDuration(d, fs.Min, fs.Max)
 		}
+	case fs.Type == Check:
+		fs.check.Value = value == CheckOn
 	default:
 		fs.ed.SetText(value)
 	}
@@ -188,6 +197,13 @@ func (f *Form) Choice(key string) string {
 		return fs.choice.Value
 	}
 	return ""
+}
+
+// Checked reports whether a Check field is checked now, so the
+// application can adapt the rest of the form.
+func (f *Form) Checked(key string) bool {
+	fs := f.field(key)
+	return fs != nil && fs.Type == Check && fs.check.Value
 }
 
 // Duration returns the current value of a Duration field.
@@ -248,7 +264,7 @@ func (f *Form) validate() bool {
 		}
 		v := fs.value()
 		switch {
-		case fs.Required && v == "":
+		case fs.Required && (v == "" || fs.Type == Check && v != CheckOn):
 			fs.err = f.Labels.Required
 		case fs.Type == NewSecret && v != fs.confirm.Text():
 			fs.err = f.Labels.Mismatch
@@ -366,6 +382,11 @@ func (f *Form) Layout(gtx layout.Context) layout.Dimensions {
 				fs.err = ""
 			}
 			continue
+		case Check:
+			if fs.check.Update(gtx) {
+				fs.err = ""
+			}
+			continue
 		case Select:
 			f.updateSelect(gtx, fs)
 			continue
@@ -457,6 +478,13 @@ func (f *Form) layoutField(gtx layout.Context, fs *fieldState) layout.Dimensions
 		layout.Rigid(label(fs.Label, th.Palette.Fg)),
 		layout.Rigid(small.Layout),
 		layout.Rigid(input),
+	}
+	if fs.Type == Check { // the label is beside the box
+		rows = []layout.FlexChild{layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			cb := material.CheckBox(th.Material, &fs.check, fs.Label)
+			cb.Color, cb.IconColor = th.Palette.Fg, th.Palette.Accent
+			return cb.Layout(gtx)
+		})}
 	}
 	if fs.Type == NewSecret {
 		rows = append(rows,
