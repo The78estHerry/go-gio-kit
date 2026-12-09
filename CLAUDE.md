@@ -58,3 +58,4 @@
 - 2026-11-20：**v0.4.0 已發佈**（gioform 的停用欄位 `SetDisabled`／`Disabled`／`Focus`）：main 與 tag 的 CI（GitHub 三平台、Gitea）都通過，兩邊都有 Release，module proxy 可取得。credential-porter 已改用 v0.4.0。
 - 2026-11-21（暫停點）：gioform 新增 `Option.Icon`（`Icon` 型別，畫在 Select 欄與 Select／Combo 清單的標籤前，顏色用文字色，也可用自己的品牌色），有單元測試，**尚未實機看過**（credential-porter 的新增頁用它顯示 GitHub、Gitea 圖示）。未發版。
 - 2026-12-01（暫停點）：`Option.Icon` 已在 credential-porter 的新增頁實機確認（2026-11-22）。gioform 新增 `Check` 欄位（`9c04496`：勾選框，標籤在框的右邊；值是 `CheckOn`／`CheckOff`；`Values.Checked`、`Form.Checked`；Required 的勾選框必須勾起才能送出），有單元測試，GitHub 與 Gitea CI 通過。credential-porter 新增頁的「讓 git 使用這個 Token」用它，實機看過。**未發版**：下一版（v0.5.0）會包含 `Option.Icon` 與 `Check`，發版時機跟著 credential-porter 的進度。
+- 2026-12-09：**v0.5.0 已發佈**（gioform 的 `Option.Icon` 與 `Check` 欄位）：main 與 tag 的 CI（GitHub、Gitea）都通過，兩邊都有 Release，module proxy 可取得。credential-porter 已改用 v0.5.0。

@@ -58,3 +58,4 @@ Gio に依存する再利用可能なパッケージ：`gioform`（TextField、S
 - 2026-11-20：**v0.4.0 をリリース**（gioform の欄の無効化 `SetDisabled`／`Disabled`／`Focus`）：main とタグの CI（GitHub 3 プラットフォーム、Gitea）成功、両方に Release、module proxy で取得可。credential-porter は v0.4.0 を使用。
 - 2026-11-21（一時停止）：gioform に `Option.Icon` を追加（`Icon` 型。Select 欄と Select／Combo の一覧でラベルの前に描く。文字色を受け取り、独自のブランド色も可）。単体テストあり、**実機ではまだ見ていない**（credential-porter の追加ページで GitHub、Gitea のアイコンに使用）。未リリース。
 - 2026-12-01（一時停止）：`Option.Icon` は credential-porter の追加ページで実機確認済み（2026-11-22）。gioform に `Check` 欄を追加（`9c04496`：ラベルが右にあるチェックボックス。値は `CheckOn`／`CheckOff`。`Values.Checked`、`Form.Checked`。Required のチェックボックスはオンでないと送信できない）。単体テストあり、GitHub と Gitea の CI 成功。credential-porter の追加ページの「git でこのトークンを使う」で使用、実機で確認。**未リリース**：次の版（v0.5.0）に `Option.Icon` と `Check` を含め、credential-porter の進み具合に合わせてリリース。
+- 2026-12-09：**v0.5.0 をリリース**（gioform の `Option.Icon` と `Check` 欄）：main とタグの CI（GitHub、Gitea）合格、両方に Release、module proxy で取得可能。credential-porter は v0.5.0 に移行済み。
