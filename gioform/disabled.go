@@ -46,7 +46,7 @@ func (f *Form) Disabled(key string) string {
 // disabledReason returns the reason of the first disabled field, or "".
 func (f *Form) disabledReason() string {
 	for _, fs := range f.fields {
-		if fs.disabled != "" {
+		if fs.disabled != "" && !fs.hidden {
 			return fs.disabled
 		}
 	}

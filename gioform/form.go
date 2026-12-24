@@ -27,6 +27,7 @@ type fieldState struct {
 	check   widget.Bool // Check
 	err     string
 
+	hidden   bool   // taken out of the form (advanced.go)
 	disabled string // why the field is disabled (disabled.go), "" when enabled
 
 	// Managing options (manage.go).
@@ -120,7 +121,12 @@ func (fs *fieldState) focusTag() any {
 type Form struct {
 	Theme  *Theme
 	Labels Labels
+	// AdvancedSummary, if set, says next to the folded Field.Advanced
+	// fields what they hold now. The application keeps it up to date.
+	AdvancedSummary string
 
+	advanced      bool // the advanced fields are shown (advanced.go)
+	advancedBtn   widget.Clickable
 	fields        []*fieldState
 	submitBtn     widget.Clickable
 	submitTip     widget.Clickable // hover of the faded submit button (disabled.go)
@@ -217,10 +223,13 @@ func (f *Form) Duration(key string) time.Duration {
 }
 
 // SetError shows msg under a field, for example when the service rejected
-// a token after submission.
+// a token after submission. It unfolds the advanced fields for one of them.
 func (f *Form) SetError(key, msg string) {
 	if fs := f.field(key); fs != nil {
 		fs.err = msg
+		if msg != "" {
+			f.reveal(fs)
+		}
 	}
 }
 
@@ -261,7 +270,7 @@ func (f *Form) validate() bool {
 	ok := true
 	for _, fs := range f.fields {
 		fs.err = ""
-		if fs.Type == Duration {
+		if fs.hidden || fs.Type == Duration {
 			continue // always in range
 		}
 		v := fs.value()
@@ -276,6 +285,7 @@ func (f *Form) validate() bool {
 			}
 		}
 		if fs.err != "" {
+			f.reveal(fs)
 			ok = false
 		}
 	}
@@ -289,6 +299,7 @@ func (f *Form) trySubmit() {
 	v := Values{text: map[string]string{}, secret: map[string]*SecretValue{}, dur: map[string]time.Duration{}}
 	for _, fs := range f.fields {
 		switch {
+		case fs.hidden:
 		case fs.secret():
 			v.secret[fs.Key] = &SecretValue{b: []byte(fs.ed.Text())}
 		case fs.Type == Duration:
@@ -355,7 +366,7 @@ func (f *Form) update(gtx layout.Context, fs *fieldState, ed *widget.Editor) (su
 func (f *Form) Layout(gtx layout.Context) layout.Dimensions {
 	if !f.focusedOnce {
 		for _, fs := range f.fields {
-			if fs.disabled == "" {
+			if fs.disabled == "" && f.seen(fs) {
 				gtx.Execute(key.FocusCmd{Tag: fs.focusTag()})
 				break
 			}
@@ -363,7 +374,8 @@ func (f *Form) Layout(gtx layout.Context) layout.Dimensions {
 		f.focusedOnce = true
 	}
 	if f.focusKey != "" {
-		if fs := f.field(f.focusKey); fs != nil && fs.disabled == "" {
+		if fs := f.field(f.focusKey); fs != nil && fs.disabled == "" && !fs.hidden {
+			f.reveal(fs)
 			gtx.Execute(key.FocusCmd{Tag: fs.focusTag()})
 		}
 		f.focusKey = ""
@@ -372,8 +384,9 @@ func (f *Form) Layout(gtx layout.Context) layout.Dimensions {
 	if f.cancelBtn.Clicked(gtx) {
 		f.canceled = true
 	}
+	f.updateAdvanced(gtx)
 	for _, fs := range f.fields {
-		if fs.disabled != "" {
+		if fs.disabled != "" || !f.seen(fs) {
 			f.releaseFocus(gtx, fs)
 			continue
 		}
@@ -426,7 +439,15 @@ func (f *Form) Layout(gtx layout.Context) layout.Dimensions {
 	th := f.Theme
 	gap := layout.Spacer{Height: th.Spacing}
 	var children []layout.FlexChild
+	folder := false
 	for _, fs := range f.fields {
+		if fs.Advanced && !fs.hidden && !folder {
+			folder = true
+			children = append(children, layout.Rigid(f.layoutAdvanced), layout.Rigid(gap.Layout))
+		}
+		if !f.seen(fs) {
+			continue
+		}
 		children = append(children, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return f.layoutField(gtx, fs)
 		}), layout.Rigid(gap.Layout))

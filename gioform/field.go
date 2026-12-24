@@ -76,6 +76,9 @@ type Field struct {
 	Help        string
 	Type        FieldType
 	Required    bool
+	// Advanced fields are folded away behind one row, until the user opens
+	// it or one of them has an error. Put them after the other fields.
+	Advanced bool
 	// Trim removes leading and trailing spaces and all line breaks, which
 	// copying a token from a web page often adds. Leave it off for
 	// passwords that may contain spaces.
@@ -131,6 +134,7 @@ type Labels struct {
 	Show             string
 	Confirm          string // label prefix of the NewSecret confirmation field
 	Required         string
+	Advanced         string // the row that shows and hides the Advanced fields
 	Mismatch         string
 	Match            string // shown while the NewSecret confirmation matches
 	Weak, Fair, Good string // NewSecret strength hints
@@ -156,7 +160,7 @@ type Labels struct {
 // DefaultLabels are the English labels.
 var DefaultLabels = Labels{
 	Submit: "OK", Cancel: "Cancel", Show: "Show", Confirm: "Confirm",
-	Required: "Required", Mismatch: "The two entries do not match",
+	Required: "Required", Advanced: "Advanced settings", Mismatch: "The two entries do not match",
 	Match: "The two entries match",
 	Weak:  "Weak: use 4 or more unrelated words, or 12+ characters",
 	Fair:  "Fair", Good: "Strong",
