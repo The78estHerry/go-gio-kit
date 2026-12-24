@@ -273,7 +273,7 @@ func (f *Form) layoutSelect(gtx layout.Context, fs *fieldState) layout.Dimension
 			return layout.Background{}.Layout(gtx, f.surface, func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Top: 8, Bottom: 8, Left: 10, Right: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Min.X = gtx.Constraints.Max.X
-					shown := f.label(f.Labels.SelectNone, th.Palette.Muted)
+					shown := f.label(f.Labels.SelectNone, th.Palette.hint())
 					if i := fs.current(); i >= 0 {
 						shown = f.optionLabel(fs.Choices[i], th.Palette.Fg)
 					}

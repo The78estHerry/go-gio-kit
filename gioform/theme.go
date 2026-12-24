@@ -46,12 +46,22 @@ type Palette struct {
 	Bg       color.NRGBA // window background
 	Surface  color.NRGBA // field background
 	Fg       color.NRGBA // text
-	Muted    color.NRGBA // labels, hints, help text
+	Muted    color.NRGBA // labels, help text
 	Border   color.NRGBA // field border
 	Accent   color.NRGBA // focus ring, primary button
 	OnAccent color.NRGBA // text on Accent
 	Error    color.NRGBA // validation messages
 	Warning  color.NRGBA // warning icons
+	// Hint is the text of an empty field, which must not look typed in. The
+	// zero value means Muted.
+	Hint color.NRGBA
+}
+
+func (p Palette) hint() color.NRGBA {
+	if p.Hint == (color.NRGBA{}) {
+		return p.Muted
+	}
+	return p.Hint
 }
 
 func rgb(c uint32) color.NRGBA {

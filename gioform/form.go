@@ -577,7 +577,7 @@ func (f *Form) surface(gtx layout.Context) layout.Dimensions {
 func (f *Form) editor(gtx layout.Context, ed *widget.Editor, hint string) layout.Dimensions {
 	th := f.Theme
 	es := material.Editor(th.Material, ed, hint)
-	es.Color, es.HintColor = th.Palette.Fg, th.Palette.Muted
+	es.Color, es.HintColor = th.Palette.Fg, th.Palette.hint()
 	sel := th.Palette.Accent
 	sel.A = 0x60
 	es.SelectionColor = sel
