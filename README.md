@@ -16,7 +16,7 @@
 
 | 套件 | 用途 | 狀態 |
 |---|---|---|
-| `gioform` | 表單：一般文字欄、Secret 欄（Token、密碼）、NewSecret 欄（設定新密碼，含確認欄與強度提示）、Choice 欄（單選按鈕）、Select 欄（下拉選單）、Combo 欄（可輸入的下拉）、Duration 欄（時間）、Check 欄（勾選框）、選項圖示、選項的新增與刪除、驗證、深淺色主題 | v0.5.0 |
+| `gioform` | 表單：一般文字欄、Secret 欄（Token、密碼）、NewSecret 欄（設定新密碼，含確認欄與強度提示）、Choice 欄（單選按鈕）、Select 欄（下拉選單）、Combo 欄（可輸入的下拉）、Duration 欄（時間）、Check 欄（勾選框）、選項圖示、清單列上的按鈕、可收起的進階欄位、選項的新增與刪除、驗證、深淺色主題 | v0.6.0 |
 | `giowin` | 視窗修正：Windows 日文輸入法、深色標題列、讀取系統的深淺色設定、desktop/userauth 驗證畫面的擁有者視窗（`AuthWindow`） | v0.3.0 |
 | `giowidget` | 桌面小工具視窗：無邊框、可固定最上層、拖曳背景移動、不出現在工作列；記住位置、移到游標旁，所在螢幕被拔掉時暫時移到主螢幕、接回後移回原位 | v0.2.0 |
 
@@ -72,6 +72,9 @@ go run ./gioform/example
 - **Duration**：`◀ 5 min ▶` 在常用值之間跳；點數值可直接輸入 `90`（分鐘）、`10s`、`3m`、`2:30`、`1m30s`。可設定 `Min`、`Max`，超出範圍時提示；輸入格式說明收在「?」裡。`ParseDuration` 與 `FormatDuration` 也可以單獨使用。
 - **Check**：勾選框，文字在框的右邊。值是 `CheckOn`／`CheckOff`，`Default: CheckOn` 一開始就勾起；`Required` 表示一定要勾（例如「我同意」）。`Form.Checked`、`Values.Checked` 讀取。
 - **新增與刪除選項**：設定 `Field.Add`、`Field.Remove` 就會出現按鈕。Combo 的「＋」加入打的字；Select 的「＋」把欄位變成輸入框，按 Enter 加入（`AddExternal` 則改由 App 處理）。`Option.Fixed` 的選項永遠不能刪，`Field.CanRemove` 讓 App 依條件決定；不能刪時按鈕整顆變淡，滑鼠停在上面顯示警告圖示與原因（圖示可在 `Theme.Icons` 替換）。刪除前要不要確認（`ConfirmRemove`）、能不能復原（`UndoRemove`）由開發者決定。`Form.OptionsChanged` 回報變更，讓 App 儲存。
+- **清單列上的按鈕**：`Option.Actions` 在打開的清單裡，替選項加上小按鈕（例如「編輯」「刪除」），按下時由 `Form.OptionActed` 回報，不改變欄位的值；`Disabled` 說明不能按的原因。`Field.AddInList` 把 Select 的新增按鈕（搭配 `AddExternal`）放在清單最後一列。
+- **進階與隱藏的欄位**：`Field.Advanced` 的欄位先收在一列「進階設定」後面（`Labels.Advanced`），使用者打開或其中一欄有錯時才出現；`Form.AdvancedSummary` 可以說明收起來的欄位目前是什麼。`Form.SetHidden` 把暫時用不到的欄位拿出表單，保留打過的字，但不檢查也不送出。
+- **空欄位的提示文字**：`Palette.Hint` 可以另外設定顏色，避免看起來像已經輸入的內容；沒設定時用 `Muted`。
 - **停用欄位**：`Form.SetDisabled(key, 原因)` 讓欄位整顆變淡、不能聚焦也不能輸入，輸入框裡直接顯示警告圖示與原因（再呼叫一次可更新，例如倒數）；有欄位停用時表單送不出去，送出鈕也變淡並在滑鼠停留時顯示原因。原因傳空字串就恢復，`Form.Focus(key)` 可把游標移回該欄。
 
 ## 安全設計
