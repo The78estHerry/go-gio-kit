@@ -45,6 +45,8 @@ type fieldState struct {
 	filter bool // Combo: the list shows only options matching the text
 	hl     int  // highlighted row of the open list, -1 for none
 	items  []widget.Clickable
+	acts   map[string]*widget.Clickable // the Option.Actions buttons, by actKey
+	acted  *[2]string                   // the option and action clicked last
 	list   widget.List
 	closer bool   // event tag of the area outside an open list (a bool so its address is unique)
 	picked string // Combo: the text just picked, so its change event does not reopen the list
@@ -461,7 +463,7 @@ func (f *Form) layoutField(gtx layout.Context, fs *fieldState) layout.Dimensions
 		field := input
 		input = func(gtx layout.Context) layout.Dimensions {
 			children := []layout.FlexChild{layout.Flexed(1, field)}
-			if fs.Add != "" {
+			if fs.Add != "" && !fs.addInList() {
 				children = append(children,
 					layout.Rigid(layout.Spacer{Width: th.Spacing / 2}.Layout),
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions { return f.layoutAdd(gtx, fs) }))

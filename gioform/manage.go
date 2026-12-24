@@ -63,7 +63,7 @@ func (f *Form) updateManage(gtx layout.Context, fs *fieldState) {
 		case fs.Type == Combo || fs.adding:
 			f.addTyped(gtx, fs)
 		case fs.AddExternal:
-			fs.addReq = true
+			fs.addReq, fs.open = true, false
 		default:
 			fs.adding, fs.open, fs.editFocused, fs.err = true, false, false, ""
 			fs.ed.SetText("")
@@ -91,6 +91,7 @@ func (f *Form) updateManage(gtx layout.Context, fs *fieldState) {
 func (fs *fieldState) setOptions(opts []Option) {
 	fs.Choices = opts
 	fs.items = make([]widget.Clickable, len(opts))
+	fs.acts, fs.acted = nil, nil
 	fs.optsChanged, fs.open = true, false
 	fs.removed, fs.confirming = nil, ""
 }

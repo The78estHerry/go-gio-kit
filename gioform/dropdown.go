@@ -58,7 +58,7 @@ func (fs *fieldState) openList(filter bool) {
 
 // moveHL moves the highlight and scrolls it into view.
 func (fs *fieldState) moveHL(dir int) {
-	fs.hl = moveHighlight(fs.hl, len(fs.visible()), dir)
+	fs.hl = moveHighlight(fs.hl, fs.rows(), dir)
 	if fs.hl < 0 {
 		return
 	}
@@ -89,6 +89,10 @@ func (f *Form) pick(gtx layout.Context, fs *fieldState, i int) {
 // pickHighlighted picks the highlighted row, if any.
 func (f *Form) pickHighlighted(gtx layout.Context, fs *fieldState) bool {
 	vis := fs.visible()
+	if fs.addInList() && fs.hl == len(vis) {
+		fs.addReq, fs.open = true, false
+		return true
+	}
 	if fs.hl < 0 || fs.hl >= len(vis) {
 		return false
 	}
@@ -113,6 +117,7 @@ func (f *Form) updateList(gtx layout.Context, fs *fieldState) {
 			f.pick(gtx, fs, i)
 		}
 	}
+	f.updateActions(gtx, fs)
 	if !fs.open {
 		return
 	}
@@ -328,34 +333,44 @@ func (f *Form) layoutList(gtx layout.Context, fs *fieldState, field image.Point)
 	lg.Constraints = layout.Constraints{Min: image.Pt(field.X, 0), Max: image.Pt(field.X, gtx.Dp(240))}
 	widget.Border{Color: th.Palette.Border, CornerRadius: th.Radius, Width: unit.Dp(1)}.Layout(lg, func(gtx layout.Context) layout.Dimensions {
 		return layout.Background{}.Layout(gtx, f.surface, func(gtx layout.Context) layout.Dimensions {
-			return material.List(th.Material, &fs.list).Layout(gtx, len(vis), func(gtx layout.Context, i int) layout.Dimensions {
+			return material.List(th.Material, &fs.list).Layout(gtx, fs.rows(), func(gtx layout.Context, i int) layout.Dimensions {
+				if i == len(vis) {
+					return f.layoutAddRow(gtx, fs)
+				}
 				oi := vis[i]
 				item := &fs.items[oi]
-				return item.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					gtx.Constraints.Min.X = gtx.Constraints.Max.X
-					return layout.Background{}.Layout(gtx,
-						func(gtx layout.Context) layout.Dimensions {
-							if i == fs.hl || item.Hovered() {
-								defer clip.Rect{Max: gtx.Constraints.Min}.Push(gtx.Ops).Pop()
-								hl := th.Palette.Accent
-								hl.A = 0x38
-								paint.Fill(gtx.Ops, hl)
-							}
-							return layout.Dimensions{Size: gtx.Constraints.Min}
-						},
-						func(gtx layout.Context) layout.Dimensions {
-							c := th.Palette.Fg
-							if oi == fs.current() {
-								c = th.Palette.Accent
-							}
-							return layout.Inset{Top: 6, Bottom: 6, Left: 10, Right: 10}.Layout(gtx, f.optionLabel(fs.Choices[oi], c))
-						},
-					)
+				return f.withActions(gtx, fs, oi, func(gtx layout.Context) layout.Dimensions {
+					return item.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						gtx.Constraints.Min.X = gtx.Constraints.Max.X
+						return layout.Background{}.Layout(gtx,
+							f.highlight(i == fs.hl || item.Hovered()),
+							func(gtx layout.Context) layout.Dimensions {
+								c := th.Palette.Fg
+								if oi == fs.current() {
+									c = th.Palette.Accent
+								}
+								return layout.Inset{Top: 6, Bottom: 6, Left: 10, Right: 10}.Layout(gtx, f.optionLabel(fs.Choices[oi], c))
+							},
+						)
+					})
 				})
 			})
 		})
 	})
 	op.Defer(gtx.Ops, macro.Stop())
+}
+
+// highlight fills the background of a row while on.
+func (f *Form) highlight(on bool) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		if on {
+			defer clip.Rect{Max: gtx.Constraints.Min}.Push(gtx.Ops).Pop()
+			hl := f.Theme.Palette.Accent
+			hl.A = 0x38
+			paint.Fill(gtx.Ops, hl)
+		}
+		return layout.Dimensions{Size: gtx.Constraints.Min}
+	}
 }
 
 // label returns a body text widget.

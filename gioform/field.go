@@ -54,6 +54,18 @@ type Option struct {
 	// lists of Select and Combo fields, with the color of the text. It may
 	// use colors of its own, such as a brand color.
 	Icon Icon
+	// Actions are small buttons at the end of the option's row in an open
+	// list, such as "Edit" and "Remove". Form.OptionActed reports a click;
+	// the application does the work. They do not change the field's value.
+	Actions []OptionAction
+}
+
+// OptionAction is one button in the row of an Option.
+type OptionAction struct {
+	ID, Label string
+	// Disabled, if set, says why the action cannot be used now: the button
+	// is faded and hovering it shows the reason.
+	Disabled string
 }
 
 // Field describes one input of a form.
@@ -92,6 +104,9 @@ type Field struct {
 	// can save it.
 	Add, Remove string
 	AddExternal bool
+	// AddInList shows the Add button of a Select with AddExternal as the
+	// last row of the open list instead of next to the field.
+	AddInList bool
 	// CanRemove decides whether an option that is not Fixed may be
 	// removed, and if not, why (shown to the user). Nil allows it.
 	CanRemove func(Option) (ok bool, reason string)
